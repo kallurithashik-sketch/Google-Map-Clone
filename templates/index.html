@@ -7,19 +7,19 @@
 
     <title>SmartFind | Smart Location Finder</title>
 
-    <!-- Premium fonts -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome icons -->
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <!-- Leaflet map CSS -->
+    <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-    <!-- Your CSS -->
-    <link rel="stylesheet" href="../static/style.css">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
@@ -37,6 +37,7 @@
         <div class="menu-title">MENU</div>
 
         <nav class="main-nav">
+
             <button class="nav-btn active" data-view="map">
                 <i class="fa-solid fa-map"></i>
                 <span>Explore Map</span>
@@ -51,6 +52,7 @@
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 <span>Search History</span>
             </button>
+
         </nav>
 
         <div class="sidebar-bottom">
@@ -75,8 +77,7 @@
 
     </aside>
 
-
-    <!-- MAIN -->
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <!-- TOP BAR -->
@@ -102,7 +103,6 @@
 
         </header>
 
-
         <!-- SEARCH PANEL -->
         <section class="search-panel">
 
@@ -117,12 +117,9 @@
                     autocomplete="off"
                 >
 
-                <button id="searchBtn">
-                    Search
-                </button>
+                <button id="searchBtn">Search</button>
 
             </div>
-
 
             <!-- CATEGORIES -->
             <div class="category-list">
@@ -171,7 +168,6 @@
 
         </section>
 
-
         <!-- MAP -->
         <section class="map-container">
 
@@ -183,7 +179,6 @@
             </div>
 
         </section>
-
 
         <!-- RESULTS -->
         <section class="results-panel">
@@ -216,12 +211,17 @@
 
 </div>
 
-
-<!-- Leaflet map JavaScript -->
+<!-- Leaflet JavaScript -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<!-- Your JavaScript -->
-<script src="../static/script.js"></script>
+<!-- Supabase JavaScript Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Supabase Connection -->
+<script src="{{ url_for('static', filename='supabase.js') }}"></script>
+
+<!-- Existing SmartFind JavaScript -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
 </html>
