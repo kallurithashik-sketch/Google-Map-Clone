@@ -1,9 +1,10 @@
 
 /* ==========================================================
    SMARTFIND - SMART LOCATION FINDER
-   Free map: Leaflet + OpenStreetMap
+   Map: Leaflet + OpenStreetMap
    Search: Nominatim
    Nearby places: Overpass API
+   Database: Supabase
 ========================================================== */
 
 // -------------------- MAP INITIALIZATION --------------------
@@ -65,7 +66,9 @@ function getHistory() {
     return readStorage(HISTORY_KEY);
 }
 
-function addHistory(query) {
+
+// Save search locally and in Supabase
+function addHistory(query, placeName = null, latitude = null, longitude = null) {
     let history = getHistory();
 
     history = history.filter(item =>
@@ -78,6 +81,11 @@ function addHistory(query) {
     });
 
     writeStorage(HISTORY_KEY, history.slice(0, 30));
+
+    if (typeof saveSearch === "function") {
+        saveSearch(query, placeName, latitude, longitude)
+            .catch(error => console.error("Supabase search save failed:", error));
+    }
 }
 
 
@@ -228,7 +236,7 @@ async function searchLocation(query) {
 
         currentPlaces = [place];
 
-        addHistory(query);
+        addHistory(query, place.name, place.lat, place.lon);
 
         resultsTitle.textContent = "Location Result";
         resultsSubtitle.textContent = place.address;
@@ -303,7 +311,6 @@ const categoryNames = {
 };
 
 
-
 async function searchNearby(category) {
     const categoryName = categoryNames[category];
 
@@ -331,7 +338,6 @@ async function searchNearby(category) {
         out center 50;
     `;
 
-    // Try more than one public Overpass server
     const servers = [
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter"
@@ -525,6 +531,18 @@ function toggleFavorite(id) {
             lon: place.lon
         });
 
+        if (typeof savePlace === "function") {
+            savePlace(
+                place.name,
+                place.address,
+                place.type,
+                place.lat,
+                place.lon
+            ).catch(error =>
+                console.error("Supabase favorite save failed:", error)
+            );
+        }
+
         showToast("Added to favorites!");
     }
 
@@ -556,8 +574,36 @@ function renderFavorites() {
 
 // -------------------- SEARCH HISTORY --------------------
 
-function renderHistory() {
-    const history = getHistory();
+async function renderHistory() {
+    let history = getHistory();
+
+    if (typeof getSearchHistory === "function") {
+        try {
+            const onlineHistory = await getSearchHistory();
+
+            const converted = (onlineHistory || []).map(item => ({
+                query: item.search_query,
+                date: item.created_at
+                    ? new Date(item.created_at).toLocaleString()
+                    : ""
+            }));
+
+            const combined = [...converted, ...history];
+            const seen = new Set();
+
+            history = combined.filter(item => {
+                const key = String(item.query || "").toLowerCase();
+
+                if (!key || seen.has(key)) return false;
+
+                seen.add(key);
+                return true;
+            }).slice(0, 50);
+
+        } catch (error) {
+            console.error("Could not load Supabase history:", error);
+        }
+    }
 
     resultsTitle.textContent = "Search History";
     resultsSubtitle.textContent = "Your recent searches";
@@ -568,7 +614,7 @@ function renderHistory() {
         return;
     }
 
-    resultsList.innerHTML = history.map((item, index) => `
+    resultsList.innerHTML = history.map(item => `
         <article class="place-card">
 
             <div class="place-type">
@@ -581,14 +627,16 @@ function renderHistory() {
             <p>${escapeHTML(item.date)}</p>
 
             <div class="place-actions">
+
                 <button
                     type="button"
                     data-action="history-search"
-                    data-index="${index}">
+                    data-query="${escapeHTML(item.query)}">
 
                     <i class="fa-solid fa-magnifying-glass"></i>
                     Search Again
                 </button>
+
             </div>
 
         </article>
@@ -771,13 +819,12 @@ resultsList.addEventListener("click", event => {
     }
 
     if (action === "history-search") {
-        const index = Number(button.dataset.index);
-        const item = getHistory()[index];
+        const query = button.dataset.query;
 
-        if (item) {
-            searchInput.value = item.query;
+        if (query) {
+            searchInput.value = query;
             switchView("map");
-            searchLocation(item.query);
+            searchLocation(query);
         }
     }
 });
