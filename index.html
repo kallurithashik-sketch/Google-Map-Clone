@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartFind | Smart Location Finder</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- SmartFind CSS -->
+    <link rel="stylesheet" href="./static/style.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Smart<span class="highlight">Find</span></span>
+        </div>
+
+        <div class="menu-title">MENU</div>
+
+        <nav class="main-nav">
+
+            <button class="nav-btn active" data-view="map">
+                <i class="fa-solid fa-map"></i>
+                <span>Explore Map</span>
+            </button>
+
+            <button class="nav-btn" data-view="favorites">
+                <i class="fa-solid fa-heart"></i>
+                <span>Favorites</span>
+            </button>
+
+            <button class="nav-btn" data-view="history">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Search History</span>
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <button class="nav-btn" id="locateBtn">
+                <i class="fa-solid fa-crosshairs"></i>
+                <span>My Location</span>
+            </button>
+
+            <button class="nav-btn" id="clearHistoryBtn">
+                <i class="fa-solid fa-trash"></i>
+                <span>Clear History</span>
+            </button>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <i class="fa-solid fa-circle-check"></i>
+            Smart Location Finder
+            <small>Powered by OpenStreetMap</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h2 id="pageTitle">Explore Map</h2>
+                <p id="pageDescription">Discover places around you</p>
+            </div>
+
+            <div class="top-actions">
+
+                <span class="status">
+                    <span class="status-dot"></span>
+                    Live Map
+                </span>
+
+                <button class="icon-btn" id="refreshBtn" title="Refresh map">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- SEARCH PANEL -->
+        <section class="search-panel">
+
+            <div class="search-box">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search cities, places, addresses..."
+                    autocomplete="off"
+                >
+
+                <button id="searchBtn">Search</button>
+
+            </div>
+
+            <!-- CATEGORY BUTTONS -->
+            <div class="category-list">
+
+                <button class="category-btn" data-type="restaurant">
+                    <i class="fa-solid fa-utensils"></i>
+                    Restaurants
+                </button>
+
+                <button class="category-btn" data-type="hospital">
+                    <i class="fa-solid fa-hospital"></i>
+                    Hospitals
+                </button>
+
+                <button class="category-btn" data-type="atm">
+                    <i class="fa-solid fa-money-bill"></i>
+                    ATMs
+                </button>
+
+                <button class="category-btn" data-type="hotel">
+                    <i class="fa-solid fa-hotel"></i>
+                    Hotels
+                </button>
+
+                <button class="category-btn" data-type="gas_station">
+                    <i class="fa-solid fa-gas-pump"></i>
+                    Petrol Pumps
+                </button>
+
+                <button class="category-btn" data-type="cafe">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    Cafes
+                </button>
+
+                <button class="category-btn" data-type="pharmacy">
+                    <i class="fa-solid fa-prescription-bottle-medical"></i>
+                    Pharmacies
+                </button>
+
+                <button class="category-btn" data-type="shopping">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    Shopping
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- MAP -->
+        <section class="map-container">
+
+            <div id="map"></div>
+
+            <div class="map-overlay">
+                <i class="fa-solid fa-satellite-dish"></i>
+                Interactive OpenStreetMap
+            </div>
+
+        </section>
+
+        <!-- SEARCH RESULTS -->
+        <section class="results-panel">
+
+            <div class="results-header">
+
+                <div>
+                    <h3 id="resultsTitle">Discover Nearby</h3>
+                    <p id="resultsSubtitle">Search for places to get started</p>
+                </div>
+
+                <span class="result-count" id="resultCount">
+                    0 Places
+                </span>
+
+            </div>
+
+            <div id="resultsList" class="results-list">
+
+                <div class="empty-state">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <p>Search for a location to get started.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Leaflet Map JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Supabase JavaScript Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Supabase Configuration -->
+<script src="./static/supabase.js"></script>
+
+<!-- SmartFind JavaScript -->
+<script src="./static/script.js"></script>
+
+</body>
+</html>
